@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Latihan Perulangan</title>
+</head>
+
+<body>
+
+<h2>Daftar Nama Teman</h2>
+
+<ul id="daftar-matkul">
+    <!-- Akan diisi JavaScript -->
+</ul>
+
+<script>
+
+var matkul = [
+    "Mawar",
+    "Alya",
+    "Dina",
+    "Melda",
+    "Nur"
+];
+
+var daftarElement = document.getElementById("daftar-matkul");
+
+for(let i = 0; i < matkul.length; i++){
+    daftarElement.innerHTML += "<li>" + matkul[i] + "</li>";
+}
+
+</script>
+
+</body>
+</html>

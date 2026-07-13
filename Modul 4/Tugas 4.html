@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Elektronik Cepat</title>
+    <!-- Pakai Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- ✅ 1. HEADER & WAKTU DINAMIS -->
+<header class="bg-primary text-white py-3 shadow">
+    <div class="container">
+        <h1 class="text-center">Toko Elektronik Cepat</h1>
+        <div class="text-center mt-2">
+            <strong>Waktu Transaksi: </strong>
+            <span id="waktuSekarang"></span>
+        </div>
+    </div>
+</header>
+
+<main class="container py-4">
+    <div class="row g-4">
+        <!-- ✅ 2. DISPLAY UTAMA PRODUK + SLIDESHOW -->
+        <div class="col-lg-8">
+            <div class="card shadow h-100">
+                <div class="card-body text-center">
+                    <h3 id="namaProduk" class="mb-2">—</h3>
+                    <h4 id="hargaProduk" class="text-success mb-4">—</h4>
+
+                    <!-- Area Gambar Slideshow -->
+                    <div class="d-flex align-items-center justify-content-center gap-3 mb-3">
+                        <button class="btn btn-outline-primary btn-lg" onclick="gambarSebelumnya()">❮ Sebelum</button>
+                        <img id="gambarUtama" src="" alt="Gambar Produk" class="img-fluid rounded" style="max-height:320px;">
+                        <button class="btn btn-outline-primary btn-lg" onclick="gambarBerikutnya()">Berikut ❯</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ✅ 3. DAFTAR PRODUK (Dibuat pakai PERULANGAN) -->
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Daftar Produk</h5>
+                </div>
+                <div class="card-body p-0" id="daftarProduk">
+                    <!-- Isi daftar dibuat otomatis lewat JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4 g-4">
+        <!-- ✅ 4. FORM PEMESANAN -->
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Form Pemesanan</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nama Pemesan</label>
+                        <input type="text" id="namaPemesan" class="form-control" placeholder="Masukkan nama lengkap">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Jumlah Pesanan</label>
+                        <input type="number" id="jumlahPesan" class="form-control" min="1" value="1">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Kode Promo</label>
+                        <input type="text" id="kodePromo" class="form-control" placeholder="Contoh: DISKON10">
+                    </div>
+                    <button class="btn btn-primary w-100" onclick="prosesPesanan()">📝 Pesan Sekarang</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ✅ AREA HASIL / STRUK PEMESANAN -->
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Ringkasan Pesanan</h5>
+                </div>
+                <div class="card-body bg-white rounded" id="hasilPesanan">
+                    <p class="text-muted text-center">Ringkasan pesanan akan muncul di sini...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+// ==============================================
+// ✅ DATA PRODUK DALAM BENTUK ARRAY (minimal 3)
+// ==============================================
+const dataProduk = [
+    {
+        nama: "Laptop Notebook Pro",
+        harga: 7500000,
+        gambar: [
+            "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+            "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+            "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+        ]
+    },
+    {
+        nama: "Smartphone X12",
+        harga: 3200000,
+        gambar: [
+            "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+            "https://images.unsplash.com/photo-1592899677977-9c1ca1d3a948?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+        ]
+    },
+    {
+        nama: "Headphone Suara Jernih",
+        harga: 850000,
+        gambar: [
+            "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+            "https://images.unsplash.com/photo-1583394838336-acd977736f90?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+        ]
+    }
+];
+
+// Variabel pengendali tampilan
+let indeksAktif = 0;
+let indeksGambar = 0;
+
+// ==============================================
+// ✅ MENAMPILKAN WAKTU DINAMIS (Objek Date)
+// ==============================================
+function tampilWaktu() {
+    const sekarang = new Date();
+    const tgl = sekarang.toLocaleDateString('id-ID', {day:'2-digit', month:'long', year:'numeric'});
+    const jam = sekarang.toLocaleTimeString('id-ID');
+    document.getElementById('waktuSekarang').innerText = `${tgl} | ${jam}`;
+}
+tampilWaktu();
+setInterval(tampilWaktu, 1000); // Perbarui tiap detik
+
+// ==============================================
+// ✅ PERULANGAN: BUAT DAFTAR PRODUK OTOMATIS
+// ==============================================
+function buatDaftarProduk() {
+    const wadah = document.getElementById('daftarProduk');
+    wadah.innerHTML = "";
+    for (let i = 0; i < dataProduk.length; i++) {
+        const item = document.createElement('button');
+        item.className = 'list-group-item list-group-item-action';
+        item.innerText = `${dataProduk[i].nama} | Rp ${dataProduk[i].harga.toLocaleString('id-ID')}`;
+        item.onclick = () => pilihProduk(i);
+        wadah.appendChild(item);
+    }
+}
+
+// ==============================================
+// ✅ TAMPILKAN PRODUK YANG DIPILIH
+// ==============================================
+function pilihProduk(urutan) {
+    indeksAktif = urutan;
+    indeksGambar = 0; // Kembali ke gambar pertama
+    perbaruiTampilan();
+}
+
+function perbaruiTampilan() {
+    const produk = dataProduk[indeksAktif];
+    document.getElementById('namaProduk').innerText = produk.nama;
+    document.getElementById('hargaProduk').innerText = `Rp ${produk.harga.toLocaleString('id-ID')}`;
+    document.getElementById('gambarUtama').src = produk.gambar[indeksGambar];
+}
+
+// ==============================================
+// ✅ SLIDESHOW GAMBAR
+// ==============================================
+function gambarSebelumnya() {
+    const daftarGbr = dataProduk[indeksAktif].gambar;
+    indeksGambar = (indeksGambar === 0) ? daftarGbr.length - 1 : indeksGambar - 1;
+    perbaruiTampilan();
+}
+
+function gambarBerikutnya() {
+    const daftarGbr = dataProduk[indeksAktif].gambar;
+    indeksGambar = (indeksGambar === daftarGbr.length - 1) ? 0 : indeksGambar + 1;
+    perbaruiTampilan();
+}
+
+// ==============================================
+// ✅ LOGIKA PEMESANAN & VALIDASI
+// ==============================================
+function prosesPesanan() {
+    // Ambil nilai input
+    const nama = document.getElementById('namaPemesan').value.trim();
+    const jumlah = parseInt(document.getElementById('jumlahPesan').value);
+    const kode = document.getElementById('kodePromo').value.trim();
+    const produk = dataProduk[indeksAktif];
+    const wadahHasil = document.getElementById('hasilPesanan');
+
+    // ✅ VALIDASI FORM
+    if (!nama) {
+        wadahHasil.innerHTML = `<div class="alert alert-danger">⚠️ Nama pemesan wajib diisi!</div>`;
+        return;
+    }
+    if (isNaN(jumlah) || jumlah <= 0) {
+        wadahHasil.innerHTML = `<div class="alert alert-danger">⚠️ Jumlah pesanan harus lebih dari 0!</div>`;
+        return;
+    }
+
+    // ✅ PERHITUNGAN
+    let subtotal = produk.harga * jumlah;
+    let potongan = 0;
+    let kodeBesar = kode.toUpperCase(); // Ubah jadi huruf besar
+
+    // ✅ PERCABANGAN KODE PROMO
+    if (kodeBesar === "DISKON10") {
+        potongan = subtotal * 0.10;
+    }
+    let totalAkhir = subtotal - potongan;
+
+    // ✅ BUAT ID PESANAN UNIK
+    const idPesanan = `INV-${Math.floor(Math.random() * 90000) + 10000}`;
+
+    // ✅ TAMPILKAN HASIL / STRUK
+    wadahHasil.innerHTML = `
+    <table class="table table-borderless table-sm">
+        <tr><th>ID Pesanan</th><td>: ${idPesanan}</td></tr>
+        <tr><th>Nama Pemesan</th><td>: ${nama}</td></tr>
+        <tr><th>Nama Produk</th><td>: ${produk.nama}</td></tr>
+        <tr><th>Jumlah</th><td>: ${jumlah} buah</td></tr>
+        <tr class="border-top"><th>Subtotal</th><td>: Rp ${subtotal.toLocaleString('id-ID')}</td></tr>
+        <tr><th>Potongan Harga</th><td>: Rp ${potongan.toLocaleString('id-ID')}</td></tr>
+        <tr class="border-top fw-bold text-success fs-5">
+            <th>Total Bayar</th><td>: Rp ${totalAkhir.toLocaleString('id-ID')}</td>
+        </tr>
+    </table>`;
+}
+
+// Jalankan fungsi awal saat halaman dibuka
+buatDaftarProduk();
+pilihProduk(0); // Tampilkan produk pertama
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
