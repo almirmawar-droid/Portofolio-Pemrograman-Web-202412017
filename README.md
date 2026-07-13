@@ -107,3 +107,13 @@ main
 📌 *Dibuat sebagai bagian dari tugas praktikum Pemrograman Web — Semester 4*
 
 </div>
+---
+
+## 📋 Daftar Isi
+
+1. [Modul 1 - HTML Dasar](./modul-1)
+2. [Modul 2 - CSS Dasar](./modul-2)
+3. [Modul 3 - JavaScript Dasar](./modul-3)
+4. [Modul 4 - Bootstrap](./modul-4)
+5. [Modul 5 - PHP Dasar](./modul-5)
+6. [Modul 6 - PHP dan MySQL](./modul-6)
